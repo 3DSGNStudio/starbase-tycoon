@@ -1,6 +1,6 @@
 // Everything for playtesting: notes, reports, crash details, and putting the game on a home screen.
-import { REPO, FORM, EMAIL } from './settings.js';
-export const BUILD = 'Playtest 1', BUILT = '29 December 2026';
+import { REPO, FORM, EMAIL, SERVER } from './settings.js';
+export const BUILD = 'Playtest 2', BUILT = '29 December 2026';
 export const hosted = document.documentElement.dataset.hosted == '1', ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
 export const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const get = (k, no) => { try { return JSON.parse(localStorage.getItem(k)) ?? no } catch (e) { return no } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
@@ -33,15 +33,15 @@ export function report(list, game, save) { const s = screen, l = [`STARBASE TYCO
   if (errors.length) l.push('', 'ERRORS', ...errors.map(e => `${e.n}x ${e.where ? e.where + ': ' : ''}${e.m}`)); if (save) l.push('', 'SAVE (paste this whole report into Settings, Load a backup)', save); return l.join('\n') }
 const fit = (t, max) => { let q = t; while (encodeURIComponent(q).length > max) q = q.slice(0, Math.floor(q.length * .9)); return encodeURIComponent(q == t ? t : q + '\n(cut short)') };
 const title = l => l.length == 1 ? `[${KINDS[l[0].k][0]}] ${l[0].t.replace(/\s+/g, ' ').slice(0, 60)}` : l.length ? `Playtest notes (${l.length})` : 'Playtest report';
-export const links = (list, text) => [FORM && ['Open the form', FORM.replace('{text}', fit(text, 5500))], repo && ['Open a GitHub issue', `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title(list))}&body=${fit(text + '\n\nTo add your save, tap "Copy it" in the game and paste it here:\n', 5500)}`], EMAIL && ['Write an email', `mailto:${EMAIL}?subject=${encodeURIComponent('Starbase Tycoon: ' + title(list))}&body=${fit(text, 1600)}`]].filter(Boolean);
+export const links = (list, text) => [FORM && ['Open the form', FORM.replace('{text}', fit(text, 5500))], repo && !SERVER && ['Open a GitHub issue', `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title(list))}&body=${fit(text + '\n\nTo add your save, tap "Copy it" in the game and paste it here:\n', 5500)}`], EMAIL && ['Write an email', `mailto:${EMAIL}?subject=${encodeURIComponent('Starbase Tycoon: ' + title(list))}&body=${fit(text, 1600)}`]].filter(Boolean);
 export const canShare = () => !!navigator.share;
 export function shareIt(full) { let files; try { files = [new File([full], 'starbase-feedback.txt', { type: 'text/plain' })] } catch (e) {} const big = full.length > 4000; return navigator.share(big && files && navigator.canShare?.({ files }) ? { files, title: 'Starbase Tycoon feedback' } : { title: 'Starbase Tycoon feedback', text: big ? full.split('\nSAVE (')[0] : full }) }
 
 // ---------- when nothing else works ----------
 // plain page elements, so it can still appear if the game's own drawing is what broke
-export function oops(text) { if (document.getElementById('oops')) return; const b = document.createElement('div'), p = t => { const e = document.createElement('p'); e.textContent = t; b.append(e) }, bt = (t, f, c = '') => { const e = document.createElement('button'); e.className = 'btn wide ' + c; e.textContent = t; e.onclick = ev => { ev.stopPropagation(); f(e) }; b.append(e) }; b.id = 'oops'; b.setAttribute('role', 'alert'); const h = document.createElement('h2'); h.textContent = 'Something broke'; b.append(h);
+export function oops(text, direct) { if (document.getElementById('oops')) return; const b = document.createElement('div'), p = t => { const e = document.createElement('p'); e.textContent = t; b.append(e) }, bt = (t, f, c = '') => { const e = document.createElement('button'); e.className = 'btn wide ' + c; e.textContent = t; e.onclick = ev => { ev.stopPropagation(); f(e) }; b.append(e) }; b.id = 'oops'; b.setAttribute('role', 'alert'); const h = document.createElement('h2'); h.textContent = 'Something broke'; b.append(h);
   p('Sorry about that. Your game was saved a moment ago, and starting again usually fixes it.'); p('Please send the details. They show what went wrong.'); bt('Start again', () => location.reload());
-  bt(canShare() ? 'Send the details' : 'Copy the details', async e => { const t = text(); try { if (canShare()) await shareIt(t); else { await navigator.clipboard.writeText(t); e.textContent = 'Copied. Paste it in a message' } } catch (x) { if (x?.name == 'AbortError') return; const a = document.createElement('textarea'); a.value = t; a.readOnly = true; b.append(a); a.select() } }, 'alt'); document.body.append(b) }
+  if (direct) bt('Send the details', async e => { e.textContent = 'Sending'; const bad = await direct(text()); e.textContent = bad || 'Sent. Thank you!' }, 'alt'); else bt(canShare() ? 'Send the details' : 'Copy the details', async e => { const t = text(); try { if (canShare()) await shareIt(t); else { await navigator.clipboard.writeText(t); e.textContent = 'Copied. Paste it in a message' } } catch (x) { if (x?.name == 'AbortError') return; const a = document.createElement('textarea'); a.value = t; a.readOnly = true; b.append(a); a.select() } }, 'alt'); document.body.append(b) }
 
 // ---------- home screen and updates (web version only) ----------
 export const app = { ask: null, fresh: null }; let changed = () => {}; export const onApp = f => changed = f;

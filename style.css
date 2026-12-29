@@ -141,3 +141,4 @@ html{overscroll-behavior:none}#panel,#body{overscroll-behavior:contain}#fbt{heig
 #turn{display:none}@media(max-height:430px) and (min-width:560px){#turn{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:var(--bg);color:var(--gold);font:600 22px "Pixelify Sans",Barlow,sans-serif;text-align:center;padding:20px}}
 @media(max-width:350px){.rdtabs.kinds button{font-size:12.5px}}
 a.btn:not(.alt){color:#2a1a05}
+.bk.mail{display:block;width:100%;text-align:left}.bk.mail span{white-space:normal}.bk.mail small{display:block}pre.sent.long{max-height:46vh}

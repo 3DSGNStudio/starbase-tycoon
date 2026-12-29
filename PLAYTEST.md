@@ -14,7 +14,8 @@ Play here: https://3dsgnstudio.github.io/starbase-tycoon/
 
 **While you play**
 - Tap the speech bubble in the middle of the screen whenever something breaks, confuses you or bores you. One line is plenty.
-- You can save notes as you go, then send them all at once.
+- You can save notes as you go, then send them all at once. They come straight to me.
+- Pick a nickname under Leaderboard and tap *Post my score* once. After that your bests update by themselves.
 
 **Things worth trying**
 - Your first ten launches

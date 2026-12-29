@@ -1,0 +1,26 @@
+# Message to send to friends
+
+Paste this into your group chat.
+
+---
+
+Hey! I'm making a pixel-art phone game about running a rocket company, and I'd love your help testing it.
+
+Play here: https://3dsgnstudio.github.io/starbase-tycoon/
+
+**Before you start**
+- iPhone: open the link in Safari, tap Share, then *Add to Home Screen*. Play from the new icon, because its save is separate from Safari's.
+- Android: open it in Chrome and tap *Install* or *Add to Home screen* in the menu.
+
+**While you play**
+- Tap the speech bubble in the middle of the screen whenever something breaks, confuses you or bores you. One line is plenty.
+- You can save notes as you go, then send them all at once.
+
+**Things worth trying**
+- Your first ten launches
+- Opening a second launch pad
+- Getting through one tax bill on 1 January
+- A trip to the Moon
+- Coming back the next day
+
+I'd most like to know where you got stuck, and where you stopped having fun. It's an early version, so expect rough edges. Your game is saved on your phone only.

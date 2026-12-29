@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-hosted="1"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Starbase Tycoon (playtest)</title>
+<meta name="description" content="Build rockets. Settle worlds. Stay solvent. An early playtest version of a fan-made pixel-art game.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Starbase Tycoon (playtest)"><meta property="og:description" content="Build rockets. Settle worlds. Stay solvent.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#2b2149"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Starbase"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<!-- Pixelify Sans is asked for letters only: its 5 looks like an S, so digits come from Barlow -->
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&text=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ%20.%2C%3A%3B%21%3F%27%26%28%29-/&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app" data-v="globe">
+<header><div class="cash"><i class="px i-coin" style="--z:2" aria-hidden="true"></i><b id="cash">$0</b></div><div class="when"><span id="date"></span><span id="net"></span></div><button id="set" data-set="1" aria-label="Menu"><i class="px i-t_menu" style="--z:1.5" aria-hidden="true"></i></button><button id="spd" data-s="1" aria-label="Game speed">1×</button></header>
+<div id="sub" role="group" aria-label="Pages in this section" hidden></div>
+<div id="view"><canvas id="c" aria-label="Game picture"></canvas><div id="over"></div></div>
+<div id="bar"><button id="msg" aria-live="polite">Loading</button><button id="fb" aria-label="Send feedback"><i class="px i-talk" style="--z:1.5" aria-hidden="true"></i></button></div>
+<noscript>This game needs JavaScript.</noscript>
+<div id="panel"></div><nav id="nav" aria-label="Sections"></nav>
+<div id="menu" hidden></div>
+<div id="turn">Turn your phone upright to play</div>
+<div id="shade" hidden></div><div id="sheet" role="dialog" aria-modal="true" aria-label="Details" hidden><div id="body"></div></div>
+</div>
+<script>
+// if the game cannot start at all, say so instead of showing "Loading" for ever
+setTimeout(function () { var m = document.getElementById('msg'); if (m && m.textContent == 'Loading') { m.textContent = 'The game could not start. Check your connection, update your browser, then tap here'; m.onclick = function () { location.reload() } } }, 15000);
+</script>
+<script type="module" src="ui.js"></script>
+</body></html>

@@ -1,6 +1,6 @@
 // Everything for playtesting: notes, reports, crash details, and putting the game on a home screen.
 import { REPO, FORM, EMAIL, SERVER } from './settings.js';
-export const BUILD = 'Playtest 3', BUILT = '29 December 2026';
+export const BUILD = 'Playtest 4', BUILT = '29 December 2026';
 export const hosted = document.documentElement.dataset.hosted == '1', ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
 export const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const get = (k, no) => { try { return JSON.parse(localStorage.getItem(k)) ?? no } catch (e) { return no } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };

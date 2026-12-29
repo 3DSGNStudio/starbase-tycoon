@@ -18,10 +18,10 @@ Play here: https://3dsgnstudio.github.io/starbase-tycoon/
 - Pick a nickname under Leaderboard and tap *Post my score* once. After that your bests update by themselves.
 
 **Things worth trying**
-- Your first ten launches
-- Opening a second launch pad
-- Getting through one tax bill on 1 January
-- A trip to the Moon
-- Coming back the next day
+- Launch ten rockets
+- Build a second launch pad
+- Pay your first tax bill (in the game, it comes every 1 January)
+- Fly a ship to the Moon
+- Come back tomorrow and carry on
 
 I'd most like to know where you got stuck, and where you stopped having fun. It's an early version, so expect rough edges. Your game is saved on your phone only.

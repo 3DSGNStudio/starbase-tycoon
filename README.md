@@ -4,12 +4,13 @@ A fan-made pixel-art game about running a rocket company. It is plain HTML, CSS 
 
 **Play it: https://3dsgnstudio.github.io/starbase-tycoon/**
 
-Current version: **Playtest 4**. The version you are playing is shown at the bottom of the game's menu.
+Current version: **Playtest 5**. The version you are playing is shown at the bottom of the game's menu.
 
 ## What changed
 
 | Version | Date | Changes |
 |---|---|---|
+| Playtest 5 | 29 December 2026 | Backups carry your leaderboard name as well as your game, and *This name is mine* claims a name you use on another device |
 | Playtest 4 | 29 December 2026 | Clearer list of things to try in the guide |
 | Playtest 3 | 29 December 2026 | Clearer messages on an empty leaderboard, and *Fix my company value* for old games that ran during an income bug |
 | Playtest 2 | 29 December 2026 | Leaderboard that updates itself, feedback sent straight from the game, and an inbox for the owner |
@@ -29,7 +30,7 @@ Any other static host works too, as long as it serves the folder over https. The
 
 Both go to a small online service on Cloudflare's free plan, called `starbase-scores`, with a D1 database called `starbase-tycoon`. The code is in the `server` folder.
 
-- **Players** pick a nickname and tap *Post my score* once. After that the game sends new bests by itself, at most every five minutes. *Play as ... on another phone* on the leaderboard moves a name to a second phone.
+- **Players** pick a nickname and tap *Post my score* once. After that the game sends new bests by itself, at most every five minutes. To use one name on two devices, load a backup from the first one, or use *Use my name on another device* on the leaderboard. Both hold the player's secret key, so they should be kept private. Feedback reports never include it.
 - **The owner** can tap anyone on the board to remove them, and has a **Feedback inbox** in the menu. The game knows the owner by the player ID stored in the `owners` table. Removed players stay off the board. To let one back, set `hide` to 0 for them in the `players` table.
 - **Feedback** arrives in that inbox when a tester taps *Send it to the developer*. They can also share or copy the report instead.
 - **What is stored:** for each player, a nickname, a random player ID, three best scores, and the dates they joined and last sent a score. For feedback, the notes, nickname, game progress, recent errors, and phone and browser type, plus their saved game if they left that on. Each player's secret key is stored only as a fingerprint. Internet addresses are not stored.

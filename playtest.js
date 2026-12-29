@@ -1,6 +1,6 @@
 // Everything for playtesting: notes, reports, crash details, and putting the game on a home screen.
 import { REPO, FORM, EMAIL, SERVER } from './settings.js';
-export const BUILD = 'Playtest 4', BUILT = '29 December 2026';
+export const BUILD = 'Playtest 5', BUILT = '29 December 2026';
 export const hosted = document.documentElement.dataset.hosted == '1', ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
 export const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const get = (k, no) => { try { return JSON.parse(localStorage.getItem(k)) ?? no } catch (e) { return no } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
@@ -23,7 +23,7 @@ export const addNote = (k, t, on) => { notes.push({ k, t: t.slice(0, 1500), on }
 const pipe = async (bytes, s) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());
 export async function pack(json) { try { const b = await pipe(new TextEncoder().encode(json), new CompressionStream('gzip')); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return 'SBSAVE1.' + btoa(t) + '.END' } catch (e) { return json } }
 // takes a save code, a whole report with a code somewhere in it, or the older plain text
-export async function unpack(text) { const q = String(text).replace(/\s+/g, '').match(/SBSAVE1\.([A-Za-z0-9+/=]+)\.END/); if (!q) { const i = text.indexOf('{"v":'); return JSON.parse(i > 0 ? text.slice(i, text.lastIndexOf('}') + 1) : text) } const b = Uint8Array.from(atob(q[1]), c => c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(await pipe(b, new DecompressionStream('gzip')))) }
+export async function unpack(text) { const q = String(text).replace(/\s+/g, '').match(/SBSAVE1\.([A-Za-z0-9+/=]+)\.END/); if (!q) { const i = text.indexOf('{"v":'); return JSON.parse(i >= 0 ? text.slice(i, text.lastIndexOf('}') + 1) : text) } const b = Uint8Array.from(atob(q[1]), c => c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(await pipe(b, new DecompressionStream('gzip')))) }
 
 // ---------- the report ----------
 let frames = 0, t0 = performance.now(), rate = 0; export const beat = now => { frames++; if (now - t0 > 2000) { rate = Math.round(frames * 1000 / (now - t0)); frames = 0; t0 = now } };

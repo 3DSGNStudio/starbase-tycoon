@@ -35,14 +35,23 @@ export const sorted = k => { const l = board.rows.filter(r => r[k] > 0); return 
 const ask = async (path, body) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12e3); try { const r = await fetch(SERVER + path, body ? { method: 'POST', body: JSON.stringify(body), signal: c.signal } : { signal: c.signal }); return await r.json() } catch (e) { return { error: 'offline' } } finally { clearTimeout(t) } };
 const mineToo = x => ({ id: me.pid, key: me.key, ...x });
 export async function refresh(change = () => {}) { if (!online) return; if (board.st != 'ok') board.st = 'wait'; const x = await ask('/board' + (me.pub ? '?i=' + me.pub : '')); if (x.error || !Array.isArray(x.rows)) { if (board.st != 'ok') board.st = 'off' } else { board.rows = x.rows.map(d => clean(String(d.i), d)).filter(Boolean); board.players = num(x.players, 1e9); board.rank = x.me; board.st = 'ok' } change() }
-const WHY = { taken: 'Someone on the board has that name already. Pick another', removed: 'The owner has taken this player off the board', key: 'This name belongs to another phone', odd: 'That score does not add up, so it was not saved', offline: 'You are offline. Your score will be sent later by itself' };
+const WHY = { taken: 'Someone on the board has that name already. If it is yours, open Nickname and tap This name is mine', removed: 'The owner has taken this player off the board', key: 'This name belongs to another device', odd: 'That score does not add up, so it was not saved', offline: 'You are offline. Your score will be sent later by itself' };
+const best = r => { for (const k of ['v', 'l', 'p']) me[k] = Math.max(me[k] || 0, num(r[k], 1e18)) };
 let sentAs = ''; async function send() { if (busy || !me.nick || !me.share) return false; const now = [me.nick, me.v, me.l, me.p].join('/'); if (now == sentAs) return true; busy = true; const x = await ask('/score', mineToo({ n: me.nick, v: me.v, l: me.l, p: me.p })); busy = false;
-  if (x.ok) { sentAs = now; board.why = ''; board.id = me.pub = x.row.i; me.own = x.owner ? 1 : 0; board.owner = !!x.owner; keep(); return true } board.why = x.error == 'soon' ? '' : WHY[x.error] || 'Your score could not be saved just now. It will try again by itself'; return x.error == 'soon' }
+  if (x.ok) { sentAs = now; board.why = ''; board.id = me.pub = x.row.i; me.own = x.owner ? 1 : 0; board.owner = !!x.owner; best(x.row); keep(); return true } board.why = x.error == 'soon' ? '' : WHY[x.error] || 'Your score could not be saved just now. It will try again by itself'; return x.error == 'soon' }
 export const sendNote = (t, s) => ask('/feedback', { n: me.nick, t, s }).then(x => x.ok ? '' : x.error == 'offline' ? 'You seem to be offline. Your notes are kept, so you can send them later' : 'It could not be sent just now. Your notes are kept, so try again in a minute');
 export const inbox = (path = '', f) => ask('/inbox' + path, mineToo({ f }));
-// moves a name to another phone. The code holds the secret key, so it is only for the player's own use
-export const myCode = () => `SBME1.${me.pid}.${me.key}`;
-export function useCode(t) { const q = String(t).match(/SBME1\.([a-z0-9]{12})\.([A-Za-z0-9]{24,64})/); if (!q) return false; me.pid = q[1]; me.key = q[2]; me.pub = ''; board.id = null; sentAs = ''; me.share = true; keep(); return true }
+// A player code proves a name is yours on another device. It holds the secret key, so it is only for the player's own use. Backups carry one too
+export const joined = () => online && !!me.pub && me.share, myCode = () => `SBME1.${me.pid}.${me.key}`;
+const readMe = t => { const q = String(t).match(/SBME1\.([a-z0-9]{12})\.([A-Za-z0-9]{24,64})/); return q && { pid: q[1], key: q[2] } };
+const pubOf = async id => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pub ' + id)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 14);
+// whose code is this? null when there is none, or when it is already this device's own
+export async function whose(t) { const c = online && readMe(t); if (!c || c.pid == me.pid && c.key == me.key) return null; const pub = await pubOf(c.pid), x = await ask('/board?i=' + pub), row = x.rows?.find(r => r.i == pub); return { ...c, pub, row: row || null, offline: !!x.error } }
+// takes over the name. If this device had a place of its own on the board, that one goes, so nobody is listed twice
+export async function claim(w) { if (!w) return 'That is not a full player code. Copy it again'; if (w.offline) return 'The board cannot be reached. Check your connection and try again'; if (!w.row) return 'That player is not on the board any more'; const old = { ...me }, was = joined() && me.pid != w.pid;
+  Object.assign(me, { pid: w.pid, key: w.key, pub: w.pub, nick: cleanNick(w.row.n), share: true, own: 0 }); board.id = me.pub; sentAs = ''; best(w.row); const ok = await send();
+  if (!ok && board.why == WHY.key) { Object.assign(me, old); board.id = old.pub || null; board.owner = !!old.own; board.why = ''; keep(); return 'That code does not work any more' }
+  keep(); if (was) await ask('/leave', { id: old.pid, key: old.key }); await refresh(); return '' }
 
 export async function connect(change) { if (online) return refresh(change); if (board.st != 'idle') return; board.st = 'wait'; const slow = setTimeout(() => { if (board.st == 'wait') { board.st = 'slow'; change() } }, 1e4);
   try { const use = window.claude?.use; if (!use) throw 0; const user = use('user').catch(() => null); db = await use('db'); if (!db) throw 0; const u = await user; board.id = await u?.id() ?? null; board.owner = await u?.isOwner() ?? false; board.can = !!board.id && await u?.can('data.write') !== false || board.owner;

@@ -1,6 +1,6 @@
 // Keeps a copy of the game on the phone, so it opens quickly and works offline.
 // VERSION must change whenever any file changes, or players keep the old copy. The build script sets it.
-const VERSION = '7b9cfc1506', NAME = 'starbase-' + VERSION, FONTS = 'starbase-fonts', FILES = ["./", "advisor.js", "board.js", "clean.js", "data.js", "fields.js", "globe.js", "icon-180.png", "icon-192.png", "icon-512.png", "icon-round-512.png", "manifest.json", "playtest.js", "scene.js", "science.js", "settings.js", "sim.js", "sound.js", "sprites.js", "style.css", "ui.js", "worlds.js"];
+const VERSION = '2e3e772cde', NAME = 'starbase-' + VERSION, FONTS = 'starbase-fonts', FILES = ["./", "advisor.js", "board.js", "clean.js", "data.js", "fields.js", "globe.js", "icon-180.png", "icon-192.png", "icon-512.png", "icon-round-512.png", "manifest.json", "playtest.js", "scene.js", "science.js", "settings.js", "sim.js", "sound.js", "sprites.js", "style.css", "ui.js", "worlds.js"];
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('starbase-') && k != NAME && k != FONTS).map(k => caches.delete(k)))).then(() => clients.claim())));
 addEventListener('message', e => { if (e.data == 'go') skipWaiting() });

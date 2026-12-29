@@ -794,6 +794,8 @@ export function layout() { mmKey = null; const used = new Set(), lost = []; for 
 const plotOpen2 = i => !isCore(i) && !S.mods.some(m => m.slot == i) && !S.orders.some(o => o.slot == i) && !S.sj.some(o => o.slot == i);
 export const plotOpen = i => !isCore(i) && !S.mods.some(m => m.slot == i) && !S.orders.some(o => o.slot == i) && !S.sj.some(o => o.slot == i) && near(i).some(j => isCore(j) || S.mods.some(m => m.slot == j));
 export const freePlot = i => FILL.map(x => x + i * 15).find(plotOpen);
+// swaps runaway cash from the old income bug for a fair amount. Tax leftovers from those years go with it, so no giant bill or endless tax break is left behind
+export function fairMoney(x) { S.money = x; S.debt = 0; const big = o => Object.values(o || {}).some(v => Math.abs(v) > 1e17); if (big(S.yr.rev) || big(S.yr.exp) || big(S.yr.cap)) S.yr = newYear(S.yr.y); if (S.nol > 1e17) S.nol = 0; if (S.cred > 1e17) S.cred = 0 }
 // ---------- owning the company ----------
 // investors pay about 20 times yearly profit, plus the cash in the bank
 export const value = () => Math.max(15e8, S.money - S.debt + 20 * Math.max(0, rate() - overhead()));
